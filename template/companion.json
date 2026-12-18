@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "id": "my-game",
+  "name": "My Game",
+  "version": "0.1.0",
+  "author": "you",
+  "description": "What the page shows, in one sentence.",
+  "games": [{ "steam": 0 }],
+  "page": "page/index.html",
+  "link": { "listen": "tcp://127.0.0.1:20000", "framing": "lines", "token": true },
+  "install": {
+    "files": [{ "from": "game/mods/my-game-companion", "to": "mods/my-game-companion" }],
+    "args": []
+  },
+  "permissions": ["commands"]
+}

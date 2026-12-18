@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <script src="/droiddeck/bridge.js"></script>
+  <style>
+    html, body { margin: 0; height: 100%; background: #121212; color: #eee; font: 15px system-ui, sans-serif; }
+    main { display: flex; flex-direction: column; gap: 10px; height: 100%; padding: 12px; box-sizing: border-box; }
+    #status { color: #999; }
+    #state { flex: 1; overflow: auto; white-space: pre-wrap; font-family: monospace; font-size: 12px; }
+    button { font: inherit; padding: 10px 16px; border-radius: 8px; border: 1px solid #444; background: #222; color: inherit; }
+  </style>
+</head>
+<body>
+  <main>
+    <div id="status">Waiting for the game…</div>
+    <div id="state"></div>
+    <button id="hello">Send "hello"</button>
+  </main>
+  <script>
+    "use strict";
+    const latest = {};
+    droiddeck.onStatus((status) => {
+      document.getElementById("status").textContent = status === "connected" ? "Connected" : "Waiting for the game…";
+    });
+    // One line per message; this template expects "TOPIC<TAB>value".
+    droiddeck.onMessage((line) => {
+      const [topic, ...rest] = line.split("\t");
+      latest[topic] = rest.join("\t");
+      document.getElementById("state").textContent = Object.entries(latest).map(([k, v]) => k + ": " + v).join("\n");
+    });
+    document.getElementById("hello").addEventListener("click", () => droiddeck.send("hello"));
+  </script>
+</body>
+</html>
