@@ -1,9 +1,9 @@
--- Queen's Domain DS: writes the player's live state to state.json for the DroidDeck companion page.
+-- Queens Domain DS: writes the player's live state to state.json for the DroidDeck companion page.
 -- Read-only: it never changes the game or its saves.
 --
 -- Game field names were learned from davidciglesias/queens-domain-vr; the sublevel lookup and the coin item path from
 -- Skryvvara/qd-tools (MIT); the level, XP and attack power fields from zhanshuguicai/QueensDomainTrainer and
--- BadBadDev/queens-domain-badbad-mod.
+-- BadBadDev/queens-domain-badbad-mod; the item name field from Ethan0429/queens-domain-weapon-wheel.
 
 local FAST_MS = 200       -- position and vitals
 local SLOW_TICKS = 5      -- area, weapon and items: every 5th tick (1 s)
@@ -47,6 +47,12 @@ end
 local function objectName(object)
     local ok, name = pcall(function() return object:GetFName():ToString() end)
     return ok and name or nil
+end
+
+-- The item's name as the game shows it, in the game's language; nil when it has none.
+local function itemLabel(item)
+    local ok, label = pcall(function() return item.Name:ToString() end)
+    return ok and type(label) == "string" and label ~= "" and label or nil
 end
 
 local function sameObject(a, b)
@@ -152,7 +158,7 @@ local function readItems(player)
             if not valid(item) then return end
             local count = itemCount(item)
             if count and count > 0 then
-                local entry = { name = objectName(item) or "?", count = count }
+                local entry = { name = objectName(item) or "?", label = itemLabel(item), count = count }
                 if valid(selected) and sameObject(item, selected) then entry.selected = true end
                 items[#items + 1] = entry
             end
@@ -227,7 +233,7 @@ local function readWeapon(player, save)
         item = held.ItemData
     end)
     if not valid(item) then return end
-    local weapon = { name = objectName(item) or "?" }
+    local weapon = { name = objectName(item) or "?", label = itemLabel(item) }
     slow.weapon = weapon
     weapon.damage = number("weapon damage", function() return attackPower(player, item) end)
     local stored = number("weapon level", function()

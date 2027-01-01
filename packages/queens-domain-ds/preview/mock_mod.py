@@ -34,14 +34,14 @@ def state(place="autumn"):
     t = time.time() - START
     hp = 140 - 90 * abs(math.sin(t / 9))
     data = {
-        "seq": int(t * 5) + 1, "play": True, "level": level, "weapon": {"name": "BasicSpearEvolved_Item", "damage": 47, "level": 4, "levelMax": 10, "xp": int(t * 3) % 100, "xpMax": 100},
+        "seq": int(t * 5) + 1, "play": True, "level": level, "weapon": {"name": "FlyingSwordEvolved_Item", "label": "Soul Bound Endu", "damage": 47, "level": 4, "levelMax": 10, "xp": int(t * 3) % 100, "xpMax": 100},
         "playerLevel": 23, "playerXp": int(t * 60) % 5400, "playerXpMax": 5400, "coins": 1250 + int(t / 4),
         "x": round(x + radius * math.cos(t / 12)), "y": round(y + radius * math.sin(t / 12)), "z": z,
         "yaw": round(math.degrees(t / 12) + 90) % 360,
         "hp": round(hp), "hpMax": 140,
         "energy": int(t / 3) % 5, "energyMax": 4, "jump": 10 - int(t) % 11, "jumpMax": 10,
-        "items": [{"name": "Herb_Item", "count": 6, "selected": True}, {"name": "BerserkPotion", "count": 2},
-                  {"name": "IronFruit", "count": 1}, {"name": "BindingCure", "count": 3}, {"name": "AcidVial", "count": 12}],
+        "items": [{"name": "HealingHerb", "label": "Dried Herbs", "count": 6, "selected": True}, {"name": "HealingHerb_02", "label": "Freshly Dried Herbs", "count": 2},
+                  {"name": "HealingPotion_02", "label": "Large Elixer", "count": 1}, {"name": "BindingCure", "count": 3}, {"name": "AcidVial", "count": 12}],
     }
     if place == "max":
         data["weapon"].update(level=10)

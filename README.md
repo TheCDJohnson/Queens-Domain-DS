@@ -1,22 +1,38 @@
-# DroidDeck companion template
+# Queens Domain DS
 
-Make a bottom-screen companion for a PC game on DroidDeck's dual-screen handhelds (AYN Thor, Retroid Pocket Duo).
+A bottom-screen companion for [Queen's Domain](https://store.steampowered.com/app/1799840/) in DroidDeck: a live area map, health, energy, sword jumps, the weapon in hand with its damage, level and XP, coins and consumables, and the player's level and XP.
 
-A companion package (`.ddcompanion`) is a zip that runs inside DroidDeck: a web page in the bottom screen's Companion panel, plus the files and launch changes the game-side mod needs. Players install it from DroidDeck's Packages list or import the file, turn it on for the game, and play. No separate app, no Steam launch options.
+**Status:** tested with the real game on an AYN Thor.
 
-- **Format:** [`docs/development/bottom-screen-companion-api.md`](https://github.com/Droid-Deck/DroidDeck/blob/main/docs/development/bottom-screen-companion-api.md#companion-packages) in DroidDeck.
-- **Published packages and how to list yours:** [Droid-Deck/DroidDeck-Companions](https://github.com/Droid-Deck/DroidDeck-Companions).
+<img src="screenshots/queens-domain-ds.png" width="480" alt="Queen's Domain on the top screen, the live map and stats on the bottom">
 
-## Make one
+On an AYN Thor: Queen's Domain above, the companion below.
 
-1. Click **Use this template**, or copy [`template/`](template) to `packages/<your-id>/` and fill in `companion.json`.
-2. Get the game talking. Most PC games have a mod loader (BepInEx, SMAPI, SKSE/F4SE, ASI loader, Lua mods) whose mods can open a TCP socket to `127.0.0.1`, or a built-in remote console or telemetry port. Send one line per message. If a dual-screen mod already exists for the game, point `link` at its port instead of writing one.
-3. For a new mod, set `"token": true` on a listening link and send the value of the `DROIDDECK_COMPANION_TOKEN` environment variable as the first line, so other apps cannot talk to your page.
-4. Write the page in `page/` with plain HTML, CSS and JavaScript. DroidDeck's WebView may be as old as Chromium 109, so skip newer web features.
-5. Preview it in a desktop browser with sample lines: `python tools/preview.py packages/<your-id>`, then open http://127.0.0.1:8765/.
-6. Try it on a device with DroidDeck's debugging tools on: `droiddeckctl companion push packages/<your-id> --app <steam appid>`. `chrome://inspect` shows the page's console.
-7. Zip it (`python tools/pack.py packages/<your-id>`), attach the `.ddcompanion` to a tagged release, and send a pull request to [DroidDeck-Companions](https://github.com/Droid-Deck/DroidDeck-Companions/blob/main/CONTRIBUTING.md) to list it.
+## How it works
 
-[`AGENTS.md`](AGENTS.md) has the same steps for coding agents, so "make a companion for <game>" works in Claude Code or Codex from this folder. For complete examples, read the packages in DroidDeck-Companions: Isaac Duo uses an existing mod over a listening link; Source Console uses a game's own console port with no mod at all; Stardew Dual Screen connects to an existing WebSocket mod and installs SMAPI and the mod from their releases; Thor Pip-Boy (Fallout 4) and Skyrim Dual Screen subscribe to script-extender plugins and tell the player which loader files are missing. Each of the last three has a `preview/mock_*.py` that plays the mod's side.
+`game/QueensDomainDS` is a read-only [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) Lua mod. It writes the player's state to `state.json` in its own folder up to five times a second, and the page reads that file through DroidDeck's `game-files:read` permission. There is no socket, and the page cannot change the game.
 
-MIT licensed.
+DroidDeck installs UE4SS 4.0.0 from its official release unless it is already there, and sets `WINEDLLOVERRIDES=dwmapi=n,b` so Proton loads it.
+
+## Map
+
+Chests, keys, upgrades, treasure and secrets are off until tapped, to avoid spoilers. The terrain is drawn by `page/terrain.js` from the floor samples in `page/map.json`, not from game art. Zoomed in, a small arrow on a marker means it is above or below you. The map does not know what you have already collected.
+
+## Working on it
+
+    python packages/queens-domain-ds/preview/mock_mod.py     # pretend game at http://127.0.0.1:8765/
+    python tools/pack.py packages/queens-domain-ds           # dist/queens-domain-ds-<version>.ddcompanion
+
+If a value is missing in the real game, look for `[QueensDomainDS]` lines in `ue4ss/UE4SS.log`: each field that cannot be read is logged once.
+
+## Credits
+
+- Map positions, floor samples, marker icons and colours: [Pivix15/queens-domain-map](https://github.com/Pivix15/queens-domain-map) by Leny15 (MIT, `licenses/queens-domain-map.txt`), rebuilt by `preview/build_map.py`.
+- Area lookup and coin item path: [Skryvvara/qd-tools](https://github.com/Skryvvara/qd-tools) (MIT, `licenses/qd-tools.txt`).
+- Player field names: [davidciglesias/queens-domain-vr](https://github.com/davidciglesias/queens-domain-vr).
+- Level, XP and attack power fields and the XP curve: [zhanshuguicai/QueensDomainTrainer](https://github.com/zhanshuguicai/QueensDomainTrainer) and [BadBadDev/queens-domain-badbad-mod](https://github.com/BadBadDev/queens-domain-badbad-mod).
+- Item name field: [Ethan0429/queens-domain-weapon-wheel](https://github.com/Ethan0429/queens-domain-weapon-wheel).
+- Font: [Rokkitt](https://github.com/googlefonts/RokkittFont) (SIL Open Font License, `licenses/rokkitt-OFL.txt`).
+- The stone and moss textures are generated from noise by `preview/build_textures.py`; no game art is included.
+
+Unofficial fan project. Queen's Domain belongs to its owners.

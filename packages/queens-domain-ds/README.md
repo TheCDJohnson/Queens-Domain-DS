@@ -1,8 +1,12 @@
-# Queen's Domain DS
+# Queens Domain DS
 
 A bottom-screen companion for [Queen's Domain](https://store.steampowered.com/app/1799840/) in DroidDeck: a live area map, health, energy, sword jumps, the weapon in hand with its damage, level and XP, coins and consumables, and the player's level and XP.
 
-**Status:** 0.1.0 was tested with the real game on an AYN Thor (2026-12-18). 0.2.1 picks the right area on scenery that several areas share (seen wrong on the device in 0.2.0). 0.3.0 adds levels, XP and weapon damage and drops the power bar; running on the AYN Thor (2026-12-18).
+**Status:** tested with the real game on an AYN Thor.
+
+<img src="../../screenshots/queens-domain-ds.png" width="480" alt="Queen's Domain on the top screen, the live map and stats on the bottom">
+
+On an AYN Thor: Queen's Domain above, the companion below.
 
 ## How it works
 
@@ -27,5 +31,8 @@ If a value is missing in the real game, look for `[QueensDomainDS]` lines in `ue
 - Area lookup and coin item path: [Skryvvara/qd-tools](https://github.com/Skryvvara/qd-tools) (MIT, `licenses/qd-tools.txt`).
 - Player field names: [davidciglesias/queens-domain-vr](https://github.com/davidciglesias/queens-domain-vr).
 - Level, XP and attack power fields and the XP curve: [zhanshuguicai/QueensDomainTrainer](https://github.com/zhanshuguicai/QueensDomainTrainer) and [BadBadDev/queens-domain-badbad-mod](https://github.com/BadBadDev/queens-domain-badbad-mod).
+- Item name field: [Ethan0429/queens-domain-weapon-wheel](https://github.com/Ethan0429/queens-domain-weapon-wheel).
+- Font: [Rokkitt](https://github.com/googlefonts/RokkittFont) (SIL Open Font License, `licenses/rokkitt-OFL.txt`).
+- The stone and moss textures are generated from noise by `preview/build_textures.py`; no game art is included.
 
 Unofficial fan project. Queen's Domain belongs to its owners.

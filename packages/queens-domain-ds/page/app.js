@@ -18,9 +18,9 @@ const LAYERS = [
 const KINDS = {};
 for (const layer of LAYERS) for (const [kind, [name, color]] of Object.entries(layer.kinds)) KINDS[kind] = { layer: layer.id, name, color };
 const VITALS = [
-  { key: "hp", name: "Health", color: "#d8453e" },
+  { key: "hp", name: "Life Points", color: "#e0514e" },
   { key: "energy", name: "Energy", color: "#4aa3e8", pips: true },
-  { key: "jump", name: "Sword jumps", color: "#e0b354", pips: true },
+  { key: "jump", name: "Sword Jumps", color: "#9fc4cc", pips: true, look: "pips diamonds" },
 ];
 const FLOOR_NEAR = 450; // world units above or below that count as the player's floor
 const HEADROOM = 600; // anything this far above the player is a roof or an upper floor
@@ -77,20 +77,21 @@ function drawVitals() {
     v.track.hidden = !known;
     if (!known) continue;
     const pips = v.pips && max <= 16 ? Math.round(max) : 1;
-    v.track.className = v.pips && max <= 16 ? "pips" : "bar";
+    const piped = v.pips && max <= 16;
+    v.track.className = piped ? v.look || "pips" : "bar";
     while (v.track.children.length > pips) v.track.lastChild.remove();
     while (v.track.children.length < pips) v.track.append(document.createElement("i"));
-    if (v.track.className === "pips") [...v.track.children].forEach((pip, i) => { pip.className = i < Math.floor(now) ? "on" : ""; pip.style.width = ""; });
+    if (piped) [...v.track.children].forEach((pip, i) => { pip.className = i < Math.floor(now) ? "on" : ""; pip.style.width = ""; });
     else { v.track.firstChild.className = ""; v.track.firstChild.style.width = share * 100 + "%"; }
   }
 }
 
-// Fills an XP bar; hidden when the game did not give both numbers, full at the highest level.
+// Fills an XP bar and says whether there are numbers to show; hidden without them, full at the highest level.
 function drawXp(bar, xp, max, atMax) {
   const known = typeof xp === "number" && max > 0;
   bar.hidden = !known && !atMax;
   bar.firstElementChild.style.width = (atMax ? 100 : known ? Math.min(100, 100 * xp / max) : 0) + "%";
-  return atMax ? "Max level" : known ? `${Math.floor(xp).toLocaleString("en")} / ${Math.round(max).toLocaleString("en")} XP` : "";
+  return known && !atMax;
 }
 
 function drawWeapon() {
@@ -99,24 +100,26 @@ function drawWeapon() {
   if (!weapon) return;
   const levelled = typeof weapon.level === "number";
   const atMax = levelled && weapon.level >= weapon.levelMax;
-  $("weapon").textContent = title(weapon.name);
+  $("weapon").textContent = weapon.label || title(weapon.name);
   $("damage").textContent = typeof weapon.damage === "number" ? weapon.damage : "";
   $("damage").parentElement.hidden = typeof weapon.damage !== "number";
-  $("weapon-level").textContent = levelled ? weapon.level + (weapon.levelMax ? " / " + weapon.levelMax : "") : "";
+  $("weapon-level").textContent = atMax ? "MAX" : levelled ? weapon.level : "";
   $("weapon-level").parentElement.hidden = !levelled;
-  $("weapon-xp-text").textContent = drawXp($("weapon-xp"), weapon.xp, weapon.xpMax, atMax);
+  const counted = drawXp($("weapon-xp"), weapon.xp, weapon.xpMax, atMax);
+  $("weapon-xp-text").textContent = counted ? `${Math.floor(weapon.xp)} / ${Math.round(weapon.xpMax)}` : "";
 }
 
 function drawPlayerXp() {
   $("player").hidden = typeof state.playerLevel !== "number";
   if ($("player").hidden) return;
   $("player-level").textContent = "Level " + state.playerLevel;
-  $("player-xp-text").textContent = drawXp($("player-xp"), state.playerXp, state.playerXpMax, state.playerMax);
+  const counted = drawXp($("player-xp"), state.playerXp, state.playerXpMax, state.playerMax);
+  $("player-xp-text").textContent = state.playerMax ? "MAX" : counted ? "EXP to Next " + Math.ceil(state.playerXpMax - state.playerXp).toLocaleString("en") : "";
 }
 
 let itemsDrawn = "";
 function drawItems() {
-  $("coins").textContent = typeof state.coins === "number" ? state.coins.toLocaleString("en") + " coins" : "";
+  $("coins").textContent = typeof state.coins === "number" ? state.coins.toLocaleString("en") : "";
   const items = state.items || [];
   const key = JSON.stringify(items);
   if (key === itemsDrawn) return;
@@ -126,7 +129,9 @@ function drawItems() {
     if (item.selected) row.className = "selected";
     const count = document.createElement("b");
     count.textContent = item.count;
-    row.append(title(item.name), count);
+    const name = document.createElement("span");
+    name.textContent = item.label || title(item.name);
+    row.append(name, count);
     return row;
   }));
 }
